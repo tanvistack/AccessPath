@@ -1,1 +1,217 @@
 
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Home | AccessPath</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <header class="navbar">
+        <div class="logo">AccessPath</div>
+
+        <nav>
+    <a href="/home">Home</a>
+    <a href="/community-reports">Community Reports</a>
+    <a href="/profile">My Profile</a>
+    <a href="/login">Login</a>
+    <a href="/logout">Logout</a>
+</nav>
+    </header>
+
+    <main class="home-container">
+
+        <section class="dashboard-heading">
+            <p class="welcome-small">WELCOME BACK</p>
+
+            <h1>Plan Your Accessible Journey</h1>
+
+            <p>
+                Find routes based on your accessibility preferences.
+            </p>
+        </section>
+
+        <section class="planner-card">
+
+            <h2>🧭 Route Planner</h2>
+
+            <div class="form-group">
+                <label for="source">Starting Location</label>
+
+                <input
+                    type="text"
+                    id="source"
+                    placeholder="Example: College"
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="destination">Destination</label>
+
+                <input
+                    type="text"
+                    id="destination"
+                    placeholder="Example: Hospital"
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="profile">Accessibility Profile</label>
+
+                <select id="profile">
+                    <option value="">Select Profile</option>
+
+                    <option value="wheelchair-Friendly">
+                        Wheelchair Friendly
+                    </option>
+
+                    <option value="Temporary injury">
+                        Temporary Injury
+                    </option>
+                      <option value="low-vision">
+                        Low Vision
+                    </option>
+                    <option value="visual impairement">
+                        Visual Impairment
+                    </option>
+                </select>
+            </div>
+
+            <button
+                type="button"
+                class="primary-button"
+                id="findRouteButton"
+                onclick="findRoute()">
+
+                Find Accessible Route →
+            </button>
+
+            <p id="plannerMessage" role="status"></p>
+
+        </section>
+
+        <section class="quick-cards">
+
+            <div class="quick-card">
+                <h3>♿ Accessibility</h3>
+                <p>
+                    Routes are evaluated according to your
+                    accessibility preferences.
+                </p>
+            </div>
+
+            <div class="quick-card">
+                <h3>🧭 Smart Routing</h3>
+                <p>
+                    Find a suitable path using accessibility-aware
+                    route calculation.
+                </p>
+            </div>
+
+            <div class="quick-card">
+                <h3>🚧 Community</h3>
+                <p>
+                    Report temporary accessibility problems
+                    in your area.
+                </p>
+            </div>
+
+        </section>
+
+    </main>
+
+    <script>
+
+        async function findRoute() {
+
+            const source = document.getElementById("source").value.trim();
+
+            const destination = document.getElementById("destination").value.trim();
+
+            const profile = document.getElementById("profile").value;
+
+            const message = document.getElementById("plannerMessage");
+
+            const button = document.getElementById("findRouteButton");
+
+            if (!source || !destination || !profile) {
+
+                message.textContent = "Please fill in all fields.";
+                return;
+            }
+
+            if (source.toLowerCase() === destination.toLowerCase()) {
+
+                message.textContent =
+                    "Source and destination cannot be the same.";
+
+                return;
+            }
+
+            button.disabled = true;
+            button.textContent = "Calculating route...";
+
+            message.textContent = "Finding an accessible route...";
+
+            try {
+
+                const response = await fetch("/api/route", {
+
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+
+                    body: JSON.stringify({
+                        source: source,
+                        destination: destination,
+                        profile: profile
+                    })
+
+                });
+
+                const result = await response.json();
+
+                if (!response.ok || !result.success) {
+
+                    message.textContent =
+                        result.message || "Unable to find a suitable route.";
+
+                    return;
+                }
+
+                sessionStorage.setItem(
+                    "routeResult",
+                    JSON.stringify(result)
+                );
+
+                window.location.href = "/route-results";
+
+            } catch (error) {
+
+                console.error("Routing error:", error);
+
+                message.textContent =
+                    "Unable to connect to the server. Please try again.";
+
+            } finally {
+
+                button.disabled = false;
+                button.textContent = "Find Accessible Route →";
+
+            }
+        }
+
+    </script>
+
+</body>
+</html>
+
