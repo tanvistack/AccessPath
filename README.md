@@ -115,6 +115,15 @@ http://127.0.0.1:5000
 
 ---
 
+## 📌 Important Project Files
+
+- [Application Code](app.py)
+- [Database Schema](schema.sql)
+- [Database Manager](db_manager.py)
+- [Requirements](requirements.txt)
+  
+---
+
 ## 👩‍💻 Author
 
 Tanvi  
