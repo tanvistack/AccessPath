@@ -121,6 +121,7 @@ http://127.0.0.1:5000
 - [Database Schema](schema.sql)
 - [Database Manager](db_manager.py)
 - [Requirements](requirements.txt)
+- [Output of AccessPath](output.pdf)
   
 ---
 
