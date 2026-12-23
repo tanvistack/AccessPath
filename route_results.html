@@ -1,1 +1,318 @@
 
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Route Results | AccessPath</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <!-- Leaflet map CSS -->
+    <link rel="stylesheet"
+          href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+    <style>
+        .route-map {
+            width: 100%;
+            height: 480px;
+            border-radius: 16px;
+            z-index: 1;
+        }
+
+        .route-card {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 18px;
+            margin-bottom: 14px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .route-card:hover,
+        .route-card.selected {
+            border: 2px solid #2563eb;
+            transform: translateY(-2px);
+        }
+
+        .route-card.recommended {
+            border-left: 5px solid #16a34a;
+        }
+
+        .route-card h3 {
+            margin-top: 0;
+        }
+
+        .route-card p {
+            margin: 7px 0;
+        }
+
+        .route-label {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 20px;
+            background: #dcfce7;
+            color: #166534;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .route-color {
+            display: inline-block;
+            width: 13px;
+            height: 13px;
+            border-radius: 50%;
+            margin-right: 7px;
+        }
+
+        .map-section {
+            margin-top: 30px;
+        }
+
+        .map-section h2 {
+            margin-bottom: 15px;
+        }
+
+        .route-list {
+            margin-top: 25px;
+        }
+
+        .map-legend {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin: 15px 0;
+        }
+
+        .map-legend span {
+            font-size: 14px;
+        }
+
+        .route-error {
+            color: #b91c1c;
+            padding: 20px;
+        }
+
+.navigation-section {
+    margin-top: 30px;
+    padding: 24px;
+    background: white;
+    border-radius: 16px;
+}
+
+.navigation-step {
+    padding: 16px;
+    margin: 12px 0;
+    border-left: 4px solid #2563eb;
+    background: #f1f5f9;
+    border-radius: 8px;
+}
+
+.navigation-step h4 {
+    margin: 0 0 10px;
+    color: #1e3a8a;
+}
+
+.navigation-step p {
+    margin: 5px 0;
+    color: #475569;
+}
+
+.accessibility-breakdown {
+    margin-top: 15px;
+    padding: 15px;
+    background: #f8fafc;
+    border-radius: 10px;
+}
+
+.accessibility-breakdown h4 {
+    margin-bottom: 12px;
+}
+
+.accessibility-item {
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 8px 0;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.accessibility-item:last-child {
+    border-bottom: none;
+}
+
+.accessibility-warning {
+    margin-top: 12px;
+    padding: 10px;
+    background: #fff7ed;
+    color: #9a3412;
+    border-radius: 8px;
+    font-size: 13px;
+}
+
+    </style>
+</head>
+
+<body>
+
+<header class="navbar">
+
+    <div class="logo">AccessPath</div>
+
+    <nav>
+        <a href="/home">Home</a>
+        <a href="/community-reports">Community Reports</a>
+        <a href="/profile">My Profile</a>
+    </nav>
+
+</header>
+
+
+<main class="results-container">
+
+    <section class="results-heading">
+
+        <p class="welcome-small">ROUTE RESULTS</p>
+
+        <h1 id="routeHeading">Loading route...</h1>
+
+        <p id="routeDescription">
+            Comparing real pedestrian routes using accessibility information.
+        </p>
+
+    </section>
+
+
+    <!-- Recommended Route -->
+
+    <section class="recommended-route">
+
+        <div class="recommended-header">
+
+            <div>
+                <span class="recommended-badge">
+                    ✓ RECOMMENDED ROUTE
+                </span>
+
+                <h2 id="recommendedTitle">
+                    Loading...
+                </h2>
+            </div>
+
+        </div>
+
+        <div class="route-details">
+
+            <div>
+                <span>Distance</span>
+                <strong id="recommendedDistance">--</strong>
+            </div>
+
+            <div>
+                <span>Estimated Time</span>
+                <strong id="recommendedDuration">--</strong>
+            </div>
+
+            <div>
+                <span>Accessibility Cost</span>
+                <strong id="recommendedCost">--</strong>
+            </div>
+
+        </div>
+
+        <p id="recommendedProfile"></p>
+
+        <p id="recommendedExplanation"></p>
+
+    </section>
+
+
+    <!-- Route Map -->
+
+    <section class="map-section">
+
+        <h2>🗺️ Complete Route Map</h2>
+
+        <p>
+            Select a route below to highlight its complete path.
+        </p>
+
+        <div class="map-legend">
+
+            <span>
+                <i class="route-color" style="background:#16a34a"></i>
+                Recommended
+            </span>
+
+            <span>
+                <i class="route-color" style="background:#2563eb"></i>
+                Alternative 1
+            </span>
+
+            <span>
+                <i class="route-color" style="background:#f59e0b"></i>
+                Alternative 2
+            </span>
+
+        </div>
+
+        <div id="routeMap" class="route-map"></div>
+
+    </section>
+
+
+    <!-- Alternative Routes -->
+
+    <section class="route-list">
+
+        <h2>Recommended and Alternative Routes</h2>
+
+        <div id="routeCards"></div>
+
+    </section>
+
+        <section class="navigation-section">
+
+            <h2>Turn-by-Turn Navigation</h2>
+
+            <p id="navigationRouteName">
+                Select a route to view its directions.
+            </p>
+
+            <div id="navigationInstructions">
+                Navigation instructions will appear here.
+            </div>
+
+        </section>
+
+
+    <div class="route-actions">
+
+        <a href="/home" class="secondary-button">
+            ← Plan Another Route
+        </a>
+
+        <a href="/community-reports" class="primary-button">
+            Report an Issue
+        </a>
+
+    </div>
+
+</main>
+
+
+<!-- Leaflet JavaScript -->
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<!-- AccessPath map logic -->
+
+<script src="{{ url_for('static', filename='javascript/map_logic.js') }}"></script>
+
+</body>
+</html>
+
