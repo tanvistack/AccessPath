@@ -1,1 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
 
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>AccessPath</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <!-- NAVBAR -->
+
+    <header class="navbar">
+
+        <div class="logo">
+            AccessPath
+        </div>
+
+        <div class="tagline">
+            Accessibility-Aware Navigation
+        </div>
+
+    </header>
+
+
+    <!-- MAIN CONTENT -->
+
+    <main class="container">
+
+
+        <!-- HERO SECTION -->
+
+        <section class="hero">
+
+            <h1>
+                Find an Accessible Route
+            </h1>
+
+            <p>
+                Plan a route based on your accessibility preferences.
+            </p>
+
+        </section>
+
+
+        <!-- ROUTE FORM -->
+
+        <section class="route-card">
+
+            <h2>
+                Plan Your Route
+            </h2>
+
+
+            <!-- ACCESSIBILITY PROFILE -->
+
+            <div class="form-group">
+
+                <label for="profile">
+                    Accessibility Profile
+                </label>
+
+                <select id="profile">
+
+                    <option value="">
+                        Select Profile
+                    </option>
+
+                    <option value="low-vision">
+                        Low vision
+                    </option>
+
+                    <option value="temporary-injury">
+                        Temporary injury
+                    </option>
+
+                    <option value="visual-impairment">
+                        Visual impairment
+                    </option>
+
+                </select>
+
+            </div>
+
+
+            <!-- SOURCE -->
+
+            <div class="form-group">
+
+                <label for="source">
+                    Starting Location
+                </label>
+
+                <input
+                    type="text"
+                    id="source"
+                    placeholder="Enter starting location"
+                >
+
+            </div>
+
+
+            <!-- DESTINATION -->
+
+            <div class="form-group">
+
+                <label for="destination">
+                    Destination
+                </label>
+
+                <input
+                    type="text"
+                    id="destination"
+                    placeholder="Enter destination"
+                >
+
+            </div>
+
+
+            <!-- BUTTON -->
+
+            <button id="findRoute" type="button">
+
+                Find Accessible Route
+
+            </button>
+
+
+            <!-- MESSAGE -->
+
+            <div id="message" class="message"></div>
+
+        </section>
+
+
+        <!-- ROUTE RESULT -->
+
+        <section class="route-result">
+
+            <h2>
+                Route Recommendation
+            </h2>
+
+            <div class="result-box">
+
+                <p id="routePath">
+                    Recommended route will appear here.
+                </p>
+
+                <p id="routeDistance">
+                    <strong>Distance:</strong> —
+                </p>
+
+                <p id="routeCost">
+                    <strong>Accessibility Cost:</strong> —
+                </p>
+
+            </div>
+
+        </section>
+
+
+        <!-- FEATURES -->
+
+        <section class="features">
+
+
+            <div class="feature-card">
+
+                <h3>
+                    Accessibility Profile
+                </h3>
+
+                <p>
+                    Select your accessibility preferences
+                    before planning a route.
+                </p>
+
+            </div>
+
+
+            <div class="feature-card">
+
+                <h3>
+                    Accessibility-Aware Routing
+                </h3>
+
+                <p>
+                    Routes will later be evaluated using
+                    our graph, cost model and Dijkstra algorithm.
+                </p>
+
+            </div>
+
+
+            <div class="feature-card">
+
+                <h3>
+                    Community Reports
+                </h3>
+
+                <p>
+                    Users will be able to report temporary
+                    accessibility problems.
+                </p>
+
+            </div>
+
+
+        </section>
+
+
+    </main>
+
+
+    <!-- FOOTER -->
+
+    <footer>
+
+        <p>
+            AccessPath — Team Pathfinder
+        </p>
+
+    </footer>
+
+
+    <!-- JAVASCRIPT -->
+
+    <script>
+
+        document
+            .getElementById("findRoute")
+            .addEventListener("click", async function () {
+
+
+                const profile =
+                    document.getElementById("profile").value;
+
+
+                const source =
+                    document
+                        .getElementById("source")
+                        .value
+                        .trim();
+
+
+                const destination =
+                    document
+                        .getElementById("destination")
+                        .value
+                        .trim();
+
+
+                const message =
+                    document.getElementById("message");
+
+
+                /*
+                 * Validate user input
+                 */
+
+                if (!profile) {
+
+                    message.textContent =
+                        "Please select an accessibility profile.";
+
+                    return;
+                }
+
+
+                if (!source) {
+
+                    message.textContent =
+                        "Please enter a starting location.";
+
+                    return;
+                }
+
+
+                if (!destination) {
+
+                    message.textContent =
+                        "Please enter a destination.";
+
+                    return;
+                }
+
+
+                /*
+                 * Show loading message
+                 */
+
+                message.textContent =
+                    "Finding accessible route...";
+
+
+                try {
+
+
+                    /*
+                     * Send data to Flask
+                     */
+
+                    const response =
+                        await fetch("/api/route", {
+
+                            method: "POST",
+
+                            headers: {
+                                "Content-Type": "application/json"
+                            },
+
+                            body: JSON.stringify({
+
+                                profile: profile,
+
+                                source: source,
+
+                                destination: destination
+
+                            })
+
+                        });
+
+
+                    const result =
+                        await response.json();
+
+
+                    /*
+                     * Handle error
+                     */
+
+                    if (!response.ok) {
+
+                        message.textContent =
+                            result.message ||
+                            "Unable to process route request.";
+
+                        return;
+                    }
+
+
+                    /*
+                     * Display server response
+                     */
+
+                    message.textContent =
+                        result.message;
+
+
+                    console.log(
+                        "Route request:",
+                        result
+                    );
+
+
+                } catch (error) {
+
+
+                    message.textContent =
+                        "Unable to connect to the Flask server.";
+
+
+                    console.error(error);
+
+                }
+
+            });
+
+    </script>
+
+</body>
+
+</html>
