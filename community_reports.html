@@ -1,1 +1,524 @@
 
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Community Reports | AccessPath</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        .reports-container {
+            max-width: 1100px;
+            margin: 55px auto;
+            padding: 0 25px;
+        }
+
+        .dashboard-heading {
+            margin-bottom: 30px;
+        }
+
+        .dashboard-heading h1 {
+            font-size: 36px;
+            color: #172b4d;
+            margin: 12px 0;
+        }
+
+        .dashboard-heading p {
+            color: #64748b;
+        }
+
+        .report-form-card {
+            background: #ffffff;
+            padding: 30px;
+            border-radius: 18px;
+            box-shadow: 0 8px 30px rgba(15, 23, 42, 0.08);
+            margin-bottom: 35px;
+        }
+
+        .report-form-card h2,
+        .reports-list h2 {
+            color: #172b4d;
+            margin-bottom: 25px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            color: #26364b;
+            margin-bottom: 9px;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 14px;
+            border: 1px solid #d5dce5;
+            border-radius: 9px;
+            font-size: 15px;
+            font-family: inherit;
+            background: #ffffff;
+            color: #26364b;
+            outline: none;
+            transition: 0.2s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+        }
+
+        .form-group textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        .submit-report-btn {
+            width: 100%;
+            padding: 15px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 9px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .submit-report-btn:hover {
+            background: #1d4ed8;
+        }
+
+        .submit-report-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        #reportMessage {
+            margin-top: 15px;
+            font-weight: 600;
+        }
+
+        .reports-list {
+            margin-bottom: 50px;
+        }
+
+        .report-item {
+            background: #ffffff;
+            padding: 22px;
+            border-radius: 13px;
+            margin-bottom: 14px;
+            box-shadow: 0 4px 15px rgba(15, 23, 42, 0.06);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .report-item h3 {
+            margin: 0 0 8px;
+            color: #172b4d;
+        }
+
+        .report-item p {
+            margin: 5px 0;
+            color: #64748b;
+        }
+
+        .report-status {
+            padding: 8px 14px;
+            border-radius: 20px;
+            background: #fff1c2;
+            color: #92400e;
+            font-size: 12px;
+            font-weight: 700;
+            white-space: nowrap;
+            text-transform: capitalize;
+        }
+
+        .empty-reports {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            color: #64748b;
+        }
+
+        @media (max-width: 650px) {
+            .reports-container {
+                margin: 30px auto;
+                padding: 0 15px;
+            }
+
+            .dashboard-heading h1 {
+                font-size: 28px;
+            }
+
+            .report-form-card {
+                padding: 20px;
+            }
+
+            .report-item {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+        }
+    </style>
+
+</head>
+
+<body>
+
+<header class="navbar">
+
+    <div class="logo">AccessPath</div>
+
+    <nav>
+        <a href="/home">Home</a>
+        <a href="/community-reports">Community Reports</a>
+        <a href="/profile">My Profile</a>
+    </nav>
+
+</header>
+
+
+<main class="reports-container">
+
+    <!-- Page Heading -->
+    <section class="dashboard-heading">
+
+        <p class="welcome-small">COMMUNITY</p>
+
+        <h1>Accessibility Reports</h1>
+
+        <p>
+            Help other users by reporting accessibility problems.
+        </p>
+
+    </section>
+
+
+    <!-- Report Form -->
+    <section class="report-form-card">
+
+        <h2>🚧 Report an Accessibility Issue</h2>
+
+        <div class="form-group">
+
+            <label for="location">Location</label>
+
+            <input
+                type="text"
+                id="location"
+                placeholder="Example: College Road"
+            >
+
+        </div>
+
+
+        <div class="form-group">
+
+            <label for="reportType">Report Type</label>
+
+            <select id="reportType">
+
+                <option value="">Select Report Type</option>
+
+                <option value="Blocked Path">Blocked Path</option>
+
+                <option value="Broken Ramp">Broken Ramp</option>
+
+                <option value="Lift Unavailable">Lift Unavailable</option>
+
+                <option value="Construction">Construction</option>
+
+                <option value="Obstacle">Obstacle</option>
+
+                <option value="Inaccessible Crossing">
+                    Inaccessible Crossing
+                </option>
+
+            </select>
+
+        </div>
+
+
+        <div class="form-group">
+
+            <label for="description">Description</label>
+
+            <textarea
+                id="description"
+                placeholder="Describe the problem..."
+            ></textarea>
+
+        </div>
+
+
+        <button
+            type="button"
+            class="submit-report-btn"
+            id="submitButton"
+            onclick="submitReport()"
+        >
+            Submit Report
+        </button>
+
+
+        <p id="reportMessage" role="status" aria-live="polite"></p>
+
+    </section>
+
+
+    <!-- Recent Reports -->
+    <section class="reports-list">
+
+        <h2>Recent Reports</h2>
+
+        <div id="recentReports">
+
+            <p class="empty-reports">Loading reports...</p>
+
+        </div>
+
+    </section>
+
+</main>
+
+
+<script>
+
+// Display messages
+function showMessage(text, color) {
+
+    const message = document.getElementById("reportMessage");
+
+    if (message) {
+        message.textContent = text;
+        message.style.color = color;
+    }
+
+}
+
+
+// Submit Community Report
+async function submitReport() {
+
+    const locationValue =
+        document.getElementById("location").value.trim();
+
+    const reportType =
+        document.getElementById("reportType").value;
+
+    const description =
+        document.getElementById("description").value.trim();
+
+    const button =
+        document.getElementById("submitButton");
+
+    if (!locationValue || !reportType || !description) {
+
+        showMessage("Please fill in all fields.", "red");
+
+        return;
+    }
+
+    button.disabled = true;
+    button.textContent = "Submitting...";
+
+    try {
+
+        const response = await fetch("/api/community-report", {
+
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify({
+
+                location: locationValue,
+
+                report_type: reportType,
+
+                description: description
+
+            })
+
+        });
+
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+
+            throw new Error(
+                result.message || "Report submission failed."
+            );
+
+        }
+
+
+        showMessage(
+            "Report submitted successfully!",
+            "green"
+        );
+
+
+        // Clear form
+        document.getElementById("location").value = "";
+
+        document.getElementById("reportType").value = "";
+
+        document.getElementById("description").value = "";
+
+
+        // Refresh recent reports
+        await loadRecentReports();
+
+
+    } catch (error) {
+
+        showMessage(error.message, "red");
+
+        console.error("Submission Error:", error);
+
+    } finally {
+
+        button.disabled = false;
+
+        button.textContent = "Submit Report";
+
+    }
+
+}
+
+
+
+// Load Recent Reports from Database
+async function loadRecentReports() {
+
+    const container =
+        document.getElementById("recentReports");
+
+    try {
+
+        const response = await fetch("/api/recent-reports");
+
+        if (!response.ok) {
+
+            throw new Error("Unable to load recent reports.");
+
+        }
+
+
+        const reports = await response.json();
+
+        container.innerHTML = "";
+
+
+        if (!reports.length) {
+
+            container.innerHTML =
+                '<p class="empty-reports">No reports submitted yet.</p>';
+
+            return;
+
+        }
+
+
+        reports.forEach(report => {
+
+            const card = document.createElement("div");
+
+            card.className = "report-item";
+
+
+            const details = document.createElement("div");
+
+
+            const heading = document.createElement("h3");
+
+            heading.textContent = "🚧 " + report.report_type;
+
+
+            const location = document.createElement("p");
+
+            location.textContent = "📍 " + report.location;
+
+
+            const description = document.createElement("p");
+
+            description.textContent = report.description;
+
+
+            const date = document.createElement("p");
+
+            date.textContent = report.created_at
+                ? "Reported: " + report.created_at
+                : "";
+
+
+            details.appendChild(heading);
+
+            details.appendChild(location);
+
+            details.appendChild(description);
+
+            details.appendChild(date);
+
+
+            const status = document.createElement("span");
+
+            status.className = "report-status";
+
+            status.textContent = report.status || "Pending";
+
+
+            card.appendChild(details);
+
+            card.appendChild(status);
+
+
+            container.appendChild(card);
+
+        });
+
+
+    } catch (error) {
+
+        container.innerHTML =
+            '<p class="empty-reports">Could not load recent reports. Please try again.</p>';
+
+        console.error("Loading Error:", error);
+
+    }
+
+}
+
+
+
+// Load reports when page opens
+document.addEventListener(
+    "DOMContentLoaded",
+    loadRecentReports
+);
+
+</script>
+
+</body>
+</html>
+
